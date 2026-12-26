@@ -1,6 +1,7 @@
 archives
 .extracted-stamp
 build.log
+gnu-keyring.gpg
 build-*
 build
 
