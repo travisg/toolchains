@@ -75,9 +75,10 @@ Per-architecture behaviour is in three `case` statements in the main loop:
   architecture; use `-g` for those.
 
 Patches are `patches/<tool>-patch-NNN`, applied in sorted order with `-p1` for
-binutils, gcc and gdb. They add a no-red-zone libgcc for x86_64-elf, `medany`
-libgcc variants for 64-bit riscv, shared library/PIE linker scripts for
-riscv-elf, and an x86_64-elf gdb target.
+binutils and gcc. They add a no-red-zone libgcc for x86_64-elf, `medany` libgcc
+variants for 64-bit riscv, and shared library/PIE linker scripts for riscv-elf.
+A tool is patched only if its `extract-tool` call in `doit` passes a patch prefix,
+and a prefix with no matching files is an error.
 
 Errors are caught by an `ERR` trap, which functions don't inherit. Inside a
 function, add an explicit `|| exit 1`. Wrap build commands in `log` so that their
