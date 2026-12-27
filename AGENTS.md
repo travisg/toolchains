@@ -77,8 +77,10 @@ Per-architecture behaviour is in three `case` statements in the main loop:
 Patches are `patches/<tool>-patch-NNN`, applied in sorted order with `-p1` for
 binutils and gcc. They add a no-red-zone libgcc for x86_64-elf, `medany` libgcc
 variants for 64-bit riscv, and shared library/PIE linker scripts for riscv-elf.
-A tool is patched only if its `extract-tool` call in `doit` passes a patch prefix,
-and a prefix with no matching files is an error.
+They are applied with `patch -F0`, so a hunk whose context has drifted fails the
+build; regenerate the patch against the new version. gdb is wired for patches but
+has none. gmp, mpc and mpfr aren't: a patch for one of those is ignored unless its
+`extract-tool` call in `doit` passes a prefix.
 
 Errors are caught by an `ERR` trap, which functions don't inherit. Inside a
 function, add an explicit `|| exit 1`. Wrap build commands in `log` so that their
