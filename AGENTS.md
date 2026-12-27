@@ -44,8 +44,11 @@ hosts are supported, so avoid GNU-only tool flags.
 4. Check that `patches/` still applies by building; `x86_64` and `riscv64` are
    the architectures the patches affect.
 
+Signatures are only checked here; `doit` checks the SHA-256 hashes alone.
+
 All six packages are fetched as `.tar.xz`; a release only published in another
-format needs changes in both `doit` and `updatetoolvers`.
+format needs changes in both `doit` and `updatetoolvers`. Those two and `cleanit`
+each list the packages by hand, so adding one means editing all three.
 
 ## How doit works
 
