@@ -1,28 +1,11 @@
-diff -durN gcc-16.2.0/gcc/config/i386/t-x86_64-elf gcc-16.2.0.patched/gcc/config/i386/t-x86_64-elf
 --- gcc-16.2.0/gcc/config/i386/t-x86_64-elf	1969-12-31 16:00:00.000000000 -0800
-+++ gcc-16.2.0.patched/gcc/config/i386/t-x86_64-elf	2026-12-26 20:21:55.005033566 -0800
++++ gcc-16.2.0.patched/gcc/config/i386/t-x86_64-elf	2026-11-10 19:22:00.554486722 -0800
 @@ -0,0 +1,3 @@
-+# Add redzoneless libgcc
++# Add a red-zone-free libgcc for kernel code built with -mno-red-zone
 +MULTILIB_OPTIONS  += mno-red-zone
 +MULTILIB_DIRNAMES += no-red-zone
-diff -durN gcc-16.2.0/gcc/config/riscv/t-elf-multilib gcc-16.2.0.patched/gcc/config/riscv/t-elf-multilib
---- gcc-16.2.0/gcc/config/riscv/t-elf-multilib	2026-08-07 00:46:05.971686918 -0700
-+++ gcc-16.2.0.patched/gcc/config/riscv/t-elf-multilib	2026-12-26 20:21:55.007826605 -0800
-@@ -28,3 +28,11 @@
- march.rv32imafc/mabi.ilp32f=march.rv32imafdc/mabi.ilp32f \
- march.rv32imafc/mabi.ilp32f=march.rv32gc/mabi.ilp32f \
- march.rv64imafdc/mabi.lp64d=march.rv64gc/mabi.lp64d
-+
-+# build variants of the 64bit libgccs with mcmodel=medany flag set
-+MULTILIB_OPTIONS += mcmodel=medany
-+MULTILIB_DIRNAMES += medany
-+MULTILIB_REQUIRED += \
-+march=rv64imac/mabi=lp64/mcmodel=medany \
-+march=rv64imafdc/mabi=lp64d/mcmodel=medany
-+MULTILIB_REUSE += march.rv64imafdc/mabi.lp64d/mcmodel.medany=march.rv64gc/mabi.lp64d/mcmodel.medany
-diff -durN gcc-16.2.0/gcc/config.gcc gcc-16.2.0.patched/gcc/config.gcc
 --- gcc-16.2.0/gcc/config.gcc	2026-08-07 00:46:05.819684556 -0700
-+++ gcc-16.2.0.patched/gcc/config.gcc	2026-12-26 20:21:55.002497179 -0800
++++ gcc-16.2.0.patched/gcc/config.gcc	2026-11-10 19:21:46.381872538 -0800
 @@ -2013,6 +2013,7 @@
  	tm_file="${tm_file} i386/unix.h i386/att.h elfos.h newlib-stdint.h i386/i386elf.h"
  	;;

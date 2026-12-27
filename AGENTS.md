@@ -75,8 +75,15 @@ Per-architecture behaviour is in three `case` statements in the main loop:
   architecture; use `-g` for those.
 
 Patches are `patches/<tool>-patch-NNN`, applied in sorted order with `-p1` for
-binutils and gcc. They add a no-red-zone libgcc for x86_64-elf, `medany` libgcc
-variants for 64-bit riscv, and shared library/PIE linker scripts for riscv-elf.
+binutils and gcc:
+
+- `binutils-patch-000`: shared library and PIE linker scripts for riscv-elf.
+  Without them `ld` rejects `-shared` and `-pie`.
+- `gcc-patch-000`: a no-red-zone libgcc for x86_64-elf. LK builds x86-64 with
+  `-mno-red-zone` and links this one.
+- `gcc-patch-001`: `medany` libgcc variants for `rv64imac` and `rv64imafdc`, used by
+  LK's 64-bit riscv builds.
+
 They are applied with `patch -F0`, so a hunk whose context has drifted fails the
 build; regenerate the patch against the new version. gdb is wired for patches but
 has none. gmp, mpc and mpfr aren't: a patch for one of those is ignored unless its

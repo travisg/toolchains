@@ -1,6 +1,5 @@
-diff -durN binutils-2.38/ld/emulparams/elf32lriscv-defs.sh binutils-2.38.patched/ld/emulparams/elf32lriscv-defs.sh
---- binutils-2.38/ld/emulparams/elf32lriscv-defs.sh	2022-01-22 04:14:09.000000000 -0800
-+++ binutils-2.38.patched/ld/emulparams/elf32lriscv-defs.sh	2022-05-21 15:53:04.857052403 -0700
+--- binutils-2.47/ld/emulparams/elf32lriscv-defs.sh	2026-07-25 16:00:00.000000000 -0700
++++ binutils-2.47.patched/ld/emulparams/elf32lriscv-defs.sh	2026-11-10 19:21:46.382597113 -0800
 @@ -16,15 +16,8 @@
    esac
  fi
