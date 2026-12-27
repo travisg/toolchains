@@ -14,7 +14,11 @@ relative to the current directory.
 - `./doit -f -c -q -o build -a riscv64`: one architecture, with ccache, output
   to `build/`, and logging only to `build/build.log`. Add `-g` to skip gdb.
 - `./fullbuild`: the full set of regularly kept architectures, stripped, in
-  `build/`. Needs ccache. Edit its `ARCHES` lines to change the set.
+  `build/`. Needs ccache. Edit its `ARCHES` lines to change the set. Extra
+  arguments go to `doit`.
+- `./containerbuild [doit options]`: the same build inside a Debian 12 container
+  (`Containerfile`, podman or docker), with output in `build/container/`. Use it for
+  toolchains that other machines will run. With no arguments it runs `fullbuild`.
 - `./cleanit [-o <dir>]`: remove the build dirs, the extracted sources of the
   versions currently in `toolvers`, the log and the extraction stamp. Installed
   toolchains and `archives/` are kept.
@@ -30,6 +34,15 @@ update the `GCC=` lines before running it.
 Host requirements: a C/C++ compiler, `makeinfo` (texinfo), `wget` or `wget2`, and
 `shasum`. `updatetoolvers` needs `wget` and `gpg`. Linux, macOS and FreeBSD
 hosts are supported, so avoid GNU-only tool flags.
+
+## Portability of the built toolchains
+
+A toolchain only runs on hosts with at least the glibc it was built against, and
+gdb links to the build host's exact libpython if its headers are installed. A plain
+`doit` build is therefore only safe on the same distro release. `containerbuild`
+targets glibc 2.36 and leaves Python out of gdb. `pkg-config` and the `-dev`
+packages in `Containerfile` matter: configure silently drops zstd, expat or curses
+support when it can't find them.
 
 ## Updating versions
 

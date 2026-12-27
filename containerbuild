@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run doit in a Debian 12 container, so the toolchains also run on older distros.
+# With no arguments, build everything in fullbuild. Otherwise pass the arguments
+# on to doit, e.g. ./containerbuild -a "arm riscv64"
+#
+# Output goes to $OUTDIR, default build/container.
+
+IMAGE=toolchains-builder
+SCRIPTROOT=$(cd "$(dirname "$0")" && pwd) || exit 1
+cd "$SCRIPTROOT" || exit 1
+
+OUTDIR=${OUTDIR:-build/container}
+mkdir -p "$OUTDIR/.ccache" || exit 1
+OUTDIR=$(cd "$OUTDIR" && pwd -P) || exit 1
+
+if command -v podman > /dev/null; then
+    # rootless podman maps root in the container to the calling user
+    ENGINE=(podman)
+    USERARGS=()
+else
+    ENGINE=(docker)
+    USERARGS=(--user "$(id -u):$(id -g)")
+fi
+
+"${ENGINE[@]}" build -q -t "$IMAGE" - < Containerfile || exit 1
+
+if [ $# = 0 ]; then
+    CMD=(./fullbuild -o /out)
+else
+    CMD=(./doit -f -c -s -q "$@" -o /out)
+fi
+
+# --no-same-owner: tar as root would otherwise leave sources cleanit can't delete
+exec "${ENGINE[@]}" run --rm --init "${USERARGS[@]}" \
+    -e CCACHE_DIR=/out/.ccache -e HOME=/tmp -e TAR_OPTIONS=--no-same-owner \
+    -v "$SCRIPTROOT:/src:ro" -v "$OUTDIR:/out" -w /src \
+    "$IMAGE" "${CMD[@]}"
+
+# vim: ts=4 sw=4 expandtab
